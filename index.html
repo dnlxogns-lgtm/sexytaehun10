@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>부산 다정 우체통 - 익명 고민 상담 & 칭찬 릴레이</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Gowun Dodum (따뜻한 손글씨 느낌 포인트) -->
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* 커스텀 스타일 및 폰트 설정 */
+        html {
+            font-size: 17px; /* 기본 폰트 크기를 한 단계 키워 전체 가독성 향상 */
+        }
+        @media (min-width: 640px) {
+            html {
+                font-size: 18px;
+            }
+        }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FFF8EE;
+            color: #2D241E;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-hand {
+            font-family: 'Gowun Dodum', sans-serif;
+        }
+        /* 우체통 편지 투입 애니메이션 */
+        @keyframes mailDrop {
+            0% { transform: translateY(-20px) scale(0.95); opacity: 0; }
+            60% { transform: translateY(4px) scale(1.02); opacity: 1; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .animate-mail-drop {
+            animation: mailDrop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        /* 온도 상승 펄스 효과 */
+        @keyframes tempPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .animate-temp-pulse {
+            animation: tempPulse 0.5s ease-in-out;
+        }
+        /* 스크롤바 깔끔하게 처리 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF8EE;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FDBA74;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center selection:bg-orange-200">
+
+    <!-- 상단 헤더 및 우리 동네 마음 온도 게이지 -->
+    <header class="w-full max-w-2xl px-4 pt-5 pb-3 sticky top-0 z-30 bg-[#FFF8EE]/95 backdrop-blur-sm border-b border-orange-100">
+        <div class="flex items-center justify-between gap-3">
+            <!-- 로고 & 서비스명 -->
+            <div class="flex items-center gap-2.5">
+                <!-- 인라인 SVG 우체통 아이콘 -->
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FF7E5F] to-[#FEB47B] flex items-center justify-center shadow-md shrink-0">
+                    <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 10a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7Z"/>
+                        <path d="M8 9h8"/>
+                        <path d="M12 19v3"/>
+                        <path d="M9 22h6"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="inline-block text-xs font-bold text-[#E05A3A] bg-orange-100 px-2.5 py-0.5 rounded-full">부산 청소년·시민 소통</span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#2D241E]">부산 다정 우체통</h1>
+                </div>
+            </div>
+
+            <!-- 마음 온도 게이지 카드 -->
+            <div id="tempCard" class="bg-white border border-orange-200 rounded-2xl px-3.5 py-2 shadow-sm text-right shrink-0">
+                <div class="flex items-center justify-end gap-1 text-xs sm:text-sm font-bold text-orange-600">
+                    <span>🌡️ 우리 동네 마음 온도</span>
+                </div>
+                <div class="flex items-baseline justify-end gap-1 mt-0.5">
+                    <span id="heartTempValue" class="text-2xl sm:text-3xl font-extrabold text-[#FF6B4A]">36.5</span>
+                    <span class="text-base font-bold text-[#FF6B4A]">℃</span>
+                </div>
+            </div>
+
+            <!-- 마음 온도 게이지 카드 -->
+            <div id="tempCard" class="bg-white border border-orange-200 rounded-2xl px-3.5 py-2 shadow-sm text-right shrink-0">
+                <div class="flex items-center justify-end gap-1 text-xs font-bold text-orange-600">
+                    <span>🌡️ 우리 동네 마음 온도</span>
+                </div>
+                <div class="flex items-baseline justify-end gap-1 mt-0.5">
+                    <span id="heartTempValue" class="text-xl sm:text-2xl font-extrabold text-[#FF6B4A]">36.5</span>
+                    <span class="text-sm font-bold text-[#FF6B4A]">℃</span>
+                </div>
+                <!-- 온도 바 -->
+                <div class="w-24 sm:w-28 h-2 bg-orange-100 rounded-full overflow-hidden mt-1 ml-auto">
+                    <div id="heartTempBar" class="h-full bg-gradient-to-r from-[#FF9A76] to-[#FF5E3A] rounded-full transition-all duration-500" style="width: 36.5%;"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="w-full max-w-2xl px-4 pb-20 flex-1">
+
+        <!-- 히어로 우체통 배너 -->
+        <section class="mt-4 bg-gradient-to-br from-[#FF8C6B] to-[#FF704D] rounded-3xl p-5 sm:p-6 text-white shadow-lg relative overflow-hidden">
+            <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-center sm:text-left">
+                    <p class="text-orange-100 text-sm sm:text-base font-medium mb-1">말 못 할 고민도, 쑥스러운 칭찬도 괜찮아요</p>
+                    <h2 class="font-hand text-2xl sm:text-3xl font-bold leading-snug">
+                        오늘 당신의 마음을<br>우체통에 쏙 넣어보세요 💌
+                    </h2>
+                    <div class="mt-2.5 inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-xs px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
+                        <span>🏅 현재 등급:</span>
+                        <span id="userBadgeText">따뜻한 부산 이웃</span>
+                    </div>
+                </div>
+
+                <!-- 우체통 일러스트 SVG -->
+                <div class="w-24 h-24 sm:w-28 sm:h-28 bg-white/15 rounded-full flex items-center justify-center shrink-0">
+                    <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 80 80" fill="none">
+                        <!-- 기둥 -->
+                        <rect x="35" y="52" width="10" height="22" rx="3" fill="#FFF3E6"/>
+                        <!-- 우체통 본체 -->
+                        <path d="M18 32C18 19.8497 27.8497 10 40 10C52.1503 10 62 19.8497 62 32V52C62 54.2091 60.2091 56 58 56H22C19.7909 56 18 54.2091 18 52V32Z" fill="#FFFFFF"/>
+                        <!-- 편지 투입구 -->
+                        <rect x="26" y="26" width="28" height="6" rx="3" fill="#FF704D"/>
+                        <!-- 편지 봉투 -->
+                        <g transform="rotate(-12 45 22)">
+                            <rect x="32" y="13" width="22" height="15" rx="2.5" fill="#FFE0B2" stroke="#FF704D" stroke-width="2"/>
+                            <path d="M33 14.5L43 21.5L53 14.5" stroke="#FF704D" stroke-width="2" stroke-linecap="round"/>
+                        </g>
+                        <!-- 하트 포인트 -->
+                        <path d="M40 46C40 46 32 41 32 36.5C32 34.3 33.8 32.5 36 32.5C37.5 32.5 39 33.4 40 34.8C41 33.4 42.5 32.5 44 32.5C46.2 32.5 48 34.3 48 36.5C48 41 40 46 40 46Z" fill="#FF704D"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 모바일 큰 버튼 2개 (고민 편지 쓰기 / 칭찬 쪽지 쓰기) -->
+            <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+                <button type="button" onclick="openWriteModal('worry')"
+                    class="w-full py-4 px-5 bg-white text-[#D94E2E] hover:bg-orange-50 active:scale-[0.98] transition rounded-2xl font-extrabold text-lg sm:text-xl shadow-md flex items-center justify-center gap-2.5 cursor-pointer">
+                    <span class="text-2xl">📮</span>
+                    <span>고민 편지 쓰기</span>
+                </button>
+                <button type="button" onclick="openWriteModal('praise')"
+                    class="w-full py-4 px-5 bg-[#FFF3D6] text-[#B45309] hover:bg-[#FDE68A] active:scale-[0.98] transition rounded-2xl font-extrabold text-lg sm:text-xl shadow-md flex items-center justify-center gap-2.5 cursor-pointer">
+                    <span class="text-2xl">🌟</span>
+                    <span>칭찬 쪽지 쓰기</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 윤리 및 안전 안내 배너 -->
+        <div class="mt-3.5 bg-orange-100/80 border border-orange-200 rounded-2xl px-4 py-3 flex items-center gap-2.5 text-sm sm:text-base text-[#7C3F2C]">
+            <span class="text-lg shrink-0">🛡️</span>
+            <p class="leading-relaxed">
+                <strong>다정한 약속:</strong> 실명·전화번호 등 개인정보 입력과 욕설·비방은 금지해요. 서로의 마음을 지키는 따뜻한 말을 남겨주세요!
+            </p>
+        </div>
+
+        <!-- 목록 필터 탭 (전체 / 고민 상담 / 칭찬 우체통) -->
+        <section class="mt-5">
+            <div class="flex items-center justify-between gap-2 bg-white p-1.5 rounded-2xl border border-orange-200 shadow-xs">
+                <button type="button" id="tab-all" onclick="setFilter('all')"
+                    class="flex-1 py-3 px-3 rounded-xl text-sm sm:text-base font-bold transition bg-[#FF7E5F] text-white shadow-xs cursor-pointer">
+                    전체 (<span id="count-all">0</span>)
+                </button>
+                <button type="button" id="tab-worry" onclick="setFilter('worry')"
+                    class="flex-1 py-3 px-3 rounded-xl text-sm sm:text-base font-bold transition text-[#6B5A4E] hover:bg-orange-50 cursor-pointer">
+                    📮 고민 상담 (<span id="count-worry">0</span>)
+                </button>
+                <button type="button" id="tab-praise" onclick="setFilter('praise')"
+                    class="flex-1 py-3 px-3 rounded-xl text-sm sm:text-base font-bold transition text-[#6B5A4E] hover:bg-orange-50 cursor-pointer">
+                    🌟 칭찬 우체통 (<span id="count-praise">0</span>)
+                </button>
+            </div>
+
+            <!-- 편지 목록 영역 -->
+            <div id="letterList" class="mt-4 space-y-4">
+                <!-- 자바스크립트로 카드 렌더링 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 편지 쓰기 모달 -->
+    <div id="writeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-[#FFFDF9] w-full max-w-lg rounded-3xl shadow-2xl border border-orange-200 overflow-hidden animate-mail-drop">
+            <!-- 모달 헤더 -->
+            <div id="modalHeaderBg" class="px-5 py-4 bg-[#FF7E5F] text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span id="modalIcon" class="text-2xl">📮</span>
+                    <h3 id="modalTitle" class="text-lg sm:text-xl font-extrabold">익명 고민 편지 쓰기</h3>
+                </div>
+                <button type="button" onclick="closeWriteModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white font-bold text-lg cursor-pointer" aria-label="닫기">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 모달 폼 -->
+            <form id="letterForm" onsubmit="submitLetter(event)" class="p-5 space-y-4">
+                <input type="hidden" id="letterType" value="worry">
+
+                <!-- 랜덤 닉네임 생성 -->
+                <div>
+                    <label class="block text-sm font-bold text-[#6B5A4E] mb-1.5">보내는 사람 (익명 닉네임)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="nicknameInput" maxlength="16" required
+                            class="flex-1 px-3.5 py-2.5 rounded-xl border border-orange-200 bg-orange-50/50 text-base font-bold text-[#2D241E] focus:outline-none focus:border-[#FF7E5F]"
+                            placeholder="예: 해운대 갈매기">
+                        <button type="button" onclick="generateRandomNickname()"
+                            class="px-3.5 py-2.5 rounded-xl bg-orange-100 hover:bg-orange-200 text-[#C2410C] font-bold text-sm shrink-0 transition cursor-pointer">
+                            🎲 랜덤 닉네임
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 카테고리 선택 -->
+                <div>
+                    <label class="block text-sm font-bold text-[#6B5A4E] mb-1.5">카테고리 선택</label>
+                    <div id="categoryButtons" class="flex flex-wrap gap-2">
+                        <!-- JS에서 타입에 맞게 생성 -->
+                    </div>
+                </div>
+
+                <!-- 내용 입력 -->
+                <div>
+                    <label class="block text-sm font-bold text-[#6B5A4E] mb-1.5">편지 내용</label>
+                    <textarea id="contentInput" rows="4" maxlength="300" required
+                        class="w-full p-3.5 rounded-2xl border border-orange-200 bg-white text-base sm:text-lg leading-relaxed focus:outline-none focus:border-[#FF7E5F] resize-none"
+                        placeholder="여기에 마음을 적어주세요... (실명, 연락처 등 개인정보는 적지 말아주세요!)"></textarea>
+                    <div class="flex justify-between items-center mt-1 text-xs sm:text-sm text-gray-500">
+                        <span>※ 욕설·비방 글은 등록되지 않아요</span>
+                        <span><span id="charCount">0</span> / 300자</span>
+                    </div>
+                </div>
+
+                <!-- 제출 버튼 -->
+                <div class="pt-1 flex gap-2.5">
+                    <button type="button" onclick="closeWriteModal()"
+                        class="w-1/3 py-3.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm sm:text-base cursor-pointer">
+                        취소
+                    </button>
+                    <button type="submit" id="submitBtn"
+                        class="w-2/3 py-3.5 rounded-2xl bg-[#FF7E5F] hover:bg-[#F26A4B] text-white font-extrabold text-base sm:text-lg shadow-md transition active:scale-[0.98] cursor-pointer">
+                        우체통에 넣기 💌
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 커스텀 알림 토스트 (alert 대체) -->
+    <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-[#2D241E] text-white px-5 py-3 rounded-full shadow-xl text-sm font-bold transition-all">
+        <span id="toastIcon">💌</span>
+        <span id="toastMsg">메시지</span>
+    </div>
+
+    <script>
+        /**
+         * 부산 다정 우체통 - 웹앱 상태 및 로직
+         * localStorage를 이용해 새로고침 후에도 편지와 마음 온도가 유지됩니다.
+         */
+        const STORAGE_KEY = 'busan_dajeong_postbox_v1';
+        const TEMP_KEY = 'busan_dajeong_temp_v1';
+
+        // 부산 특색 랜덤 닉네임 조합 데이터
+        const BUSAN_PLACES = ['해운대', '광안리', '서면', '남포동', '태종대', '송정', '영도', '동래', '전포동', '기장', '다대포', '용두산'];
+        const CUTE_NOUNS = ['갈매기', '별빛', '동백꽃', '파도소리', '노을', '우체부', '고등어', '달맞이', '햇살', '산책러', '단팥빵', '구름'];
+
+        // 카테고리 정의
+        const CATEGORIES = {
+            worry: ['📚 학업·성적', '🧭 진로·미래', '🤝 교우·관계', '🏠 가족·일상'],
+            praise: ['👏 친구 칭찬', '🏫 선생님 감사', '🏪 친절한 이웃', '💪 나 자신 응원']
+        };
+
+        // 금지어 필터 (간단한 비속어/개인정보 방지 예시)
+        const BANNED_WORDS = ['시발', '씨발', '병신', '개새끼', '죽어', '자살', '바보멍청이'];
+
+        // 초기 예시 편지 4개
+        const INITIAL_LETTERS = [
+            {
+                id: 101,
+                type: 'worry',
+                category: '🧭 진로·미래',
+                nickname: '서면 저녁노을',
+                content: '고2 올라가면서 진로를 정해야 하는데 아직 내가 뭘 진짜 좋아하는지 잘 모르겠어요. 주변 친구들은 다 목표가 뚜렷해 보여서 혼자 뒤처지는 기분이 들어 불안합니다.',
+                createdAt: '방금 전',
+                hearts: 7,
+                stars: 4,
+                replies: [
+                    {
+                        nickname: '광안리 별빛우체부',
+                        text: '지금 고민하고 있다는 것만으로도 충분히 잘 나아가고 있는 거예요! 저도 고3 때 진로를 바꿨지만 지금은 즐겁게 지내고 있답니다. 너무 조급해하지 마세요 😊'
+                    }
+                ]
+            },
+            {
+                id: 102,
+                type: 'praise',
+                category: '👏 친구 칭찬',
+                nickname: '전포동 동백꽃',
+                content: '오늘 야자 끝나고 비가 갑자기 쏟아졌는데 우산 없는 나한테 선뜻 자기 우산 같이 쓰자고 해준 우리 반 짝꿍 진짜 고마워! 덕분에 감기 안 걸리고 집에 잘 갔어!',
+                createdAt: '15분 전',
+                hearts: 12,
+                stars: 9,
+                replies: [
+                    {
+                        nickname: '해운대 갈매기',
+                        text: '읽는 제가 다 마음이 따뜻해지네요! 멋진 우정 오래오래 이어가세요 🌟'
+                    }
+                ]
+            },
+            {
+                id: 103,
+                type: 'worry',
+                category: '📚 학업·성적',
+                nickname: '동래 밤산책',
+                content: '이번 모의고사 수학 점수가 생각보다 너무 안 나와서 속상해요. 열심히 공부했다고 생각했는데 방법이 잘못된 걸까요? 지치네요.',
+                createdAt: '1시간 전',
+                hearts: 9,
+                stars: 5,
+                replies: []
+            },
+            {
+                id: 104,
+                type: 'praise',
+                category: '🏪 친절한 이웃',
+                nickname: '남포동 단팥빵',
+                content: '등굣길 버스에서 무거운 가방 들고 서 있었는데 자리 양보해주시고 힘내라고 웃어주신 어르신 덕분에 하루 종일 기분이 좋았습니다. 부산 인심 최고예요!',
+                createdAt: '2시간 전',
+                hearts: 15,
+                stars: 11,
+                replies: []
+            }
+        ];
+
+        // 앱 전역 상태
+        let letters = [];
+        let heartTemp = 36.5;
+        let currentFilter = 'all';
+        let selectedCategory = '';
+
+        // 초기화 함수
+        function initApp() {
+            try {
+                const savedLetters = localStorage.getItem(STORAGE_KEY);
+                const savedTemp = localStorage.getItem(TEMP_KEY);
+
+                if (savedLetters) {
+                    letters = JSON.parse(savedLetters);
+                } else {
+                    letters = INITIAL_LETTERS;
+                    saveData();
+                }
+
+                if (savedTemp) {
+                    heartTemp = parseFloat(savedTemp);
+                }
+            } catch (e) {
+                console.error('로컬 스토리지 로드 오류:', e);
+                letters = INITIAL_LETTERS;
+            }
+
+            updateTempUI(false);
+            renderLetters();
+
+            // 글자 수 카운터 이벤트
+            const contentInput = document.getElementById('contentInput');
+            contentInput.addEventListener('input', () => {
+                document.getElementById('charCount').textContent = contentInput.value.length;
+            });
+        }
+
+        // 데이터 저장
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(letters));
+                localStorage.setItem(TEMP_KEY, heartTemp.toFixed(1));
+            } catch (e) {
+                console.error('저장 실패:', e);
+            }
+        }
+
+        // 마음 온도 상승 및 배지 업데이트
+        function increaseHeartTemp(amount = 0.5) {
+            heartTemp = Math.min(99.9, +(heartTemp + amount).toFixed(1));
+            saveData();
+            updateTempUI(true);
+        }
+
+        function updateTempUI(animate = false) {
+            const tempEl = document.getElementById('heartTempValue');
+            const barEl = document.getElementById('heartTempBar');
+            const badgeEl = document.getElementById('userBadgeText');
+            const cardEl = document.getElementById('tempCard');
+
+            tempEl.textContent = heartTemp.toFixed(1);
+            // 36.5도를 기본 35%로 시작해 50도 이상일 때 100%에 가깝게 시각화
+            const percent = Math.min(100, Math.max(20, ((heartTemp - 30) / 25) * 100));
+            barEl.style.width = `${percent}%`;
+
+            // 온도에 따른 배지 등급 변경
+            if (heartTemp >= 42.0) {
+                badgeEl.textContent = '👑 전설의 다정 부산 우체부';
+            } else if (heartTemp >= 39.0) {
+                badgeEl.textContent = '💌 다정한 부산 우체부';
+            } else if (heartTemp >= 37.5) {
+                badgeEl.textContent = '🌱 따뜻한 공감 메이트';
+            } else {
+                badgeEl.textContent = '🌷 다정 우체통 새내기';
+            }
+
+            if (animate) {
+                cardEl.classList.remove('animate-temp-pulse');
+                void cardEl.offsetWidth; // 리플로우 트리거
+                cardEl.classList.add('animate-temp-pulse');
+            }
+        }
+
+        // 랜덤 익명 닉네임 생성
+        function generateRandomNickname() {
+            const place = BUSAN_PLACES[Math.floor(Math.random() * BUSAN_PLACES.length)];
+            const noun = CUTE_NOUNS[Math.floor(Math.random() * CUTE_NOUNS.length)];
+            document.getElementById('nicknameInput').value = `${place} ${noun}`;
+        }
+
+        // 편지 쓰기 모달 열기
+        function openWriteModal(type) {
+            const modal = document.getElementById('writeModal');
+            const headerBg = document.getElementById('modalHeaderBg');
+            const modalIcon = document.getElementById('modalIcon');
+            const modalTitle = document.getElementById('modalTitle');
+            const submitBtn = document.getElementById('submitBtn');
+            const contentInput = document.getElementById('contentInput');
+
+            document.getElementById('letterType').value = type;
+            contentInput.value = '';
+            document.getElementById('charCount').textContent = '0';
+            generateRandomNickname();
+
+            if (type === 'worry') {
+                headerBg.className = 'px-5 py-4 bg-[#FF7E5F] text-white flex items-center justify-between';
+                modalIcon.textContent = '📮';
+                modalTitle.textContent = '익명 고민 편지 쓰기';
+                submitBtn.className = 'w-2/3 py-3.5 rounded-2xl bg-[#FF7E5F] hover:bg-[#F26A4B] text-white font-extrabold text-base sm:text-lg shadow-md transition active:scale-[0.98] cursor-pointer';
+                contentInput.placeholder = '혼자 끙끙 앓던 학업, 진로, 친구 고민을 편하게 털어놓아 보세요...';
+            } else {
+                headerBg.className = 'px-5 py-4 bg-[#F59E0B] text-white flex items-center justify-between';
+                modalIcon.textContent = '🌟';
+                modalTitle.textContent = '칭찬 릴레이 쪽지 쓰기';
+                submitBtn.className = 'w-2/3 py-3.5 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-white font-extrabold text-base sm:text-lg shadow-md transition active:scale-[0.98] cursor-pointer';
+                contentInput.placeholder = '오늘 고마웠던 친구, 선생님, 친절한 이웃에게 따뜻한 칭찬을 남겨보세요!';
+            }
+
+            renderCategoryButtons(type);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // 모달 닫기
+        function closeWriteModal() {
+            const modal = document.getElementById('writeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 카테고리 버튼 렌더링
+        function renderCategoryButtons(type) {
+            const container = document.getElementById('categoryButtons');
+            const list = CATEGORIES[type];
+            selectedCategory = list[0];
+
+            container.innerHTML = list.map((cat, idx) => `
+                <button type="button" onclick="selectCategory('${cat}', this)"
+                    class="cat-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                        idx === 0
+                            ? 'bg-orange-100 border-[#FF7E5F] text-[#C2410C]'
+                            : 'bg-white border-orange-200 text-gray-600 hover:bg-orange-50'
+                    }">
+                    ${cat}
+                </button>
+            `).join('');
+        }
+
+        function selectCategory(cat, btnEl) {
+            selectedCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = 'cat-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-white border-orange-200 text-gray-600 hover:bg-orange-50';
+            });
+            btnEl.className = 'cat-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-orange-100 border-[#FF7E5F] text-[#C2410C]';
+        }
+
+        // 금지어 및 개인정보(전화번호 패턴) 검사
+        function containsInappropriateContent(text) {
+            const lower = text.toLowerCase();
+            for (const word of BANNED_WORDS) {
+                if (lower.includes(word)) return '따뜻한 언어 사용을 위해 부적절한 표현은 줄여주세요.';
+            }
+            const phoneRegex = /01[016789]-?\d{3,4}-?\d{4}/;
+            if (phoneRegex.test(text)) {
+                return '안전을 위해 전화번호 등 개인정보는 입력할 수 없어요.';
+            }
+            return null;
+        }
+
+        // 편지 등록 처리
+        function submitLetter(event) {
+            event.preventDefault();
+            const type = document.getElementById('letterType').value;
+            const nickname = document.getElementById('nicknameInput').value.trim() || '다정한 부산이웃';
+            const content = document.getElementById('contentInput').value.trim();
+
+            if (!content) return;
+
+            const warning = containsInappropriateContent(content) || containsInappropriateContent(nickname);
+            if (warning) {
+                showToast('⚠️', warning);
+                return;
+            }
+
+            const newLetter = {
+                id: Date.now(),
+                type: type,
+                category: selectedCategory,
+                nickname: nickname,
+                content: content,
+                createdAt: '방금 전',
+                hearts: 1,
+                stars: 0,
+                replies: []
+            };
+
+            letters.unshift(newLetter);
+            increaseHeartTemp(1.0); // 새 편지 등록 시 +1.0℃ 상승
+            closeWriteModal();
+            setFilter('all');
+            showToast('📮', '우체통에 편지가 쏙 들어갔어요! 마음 온도 +1.0℃');
+        }
+
+        // 탭 필터 설정
+        function setFilter(filter) {
+            currentFilter = filter;
+            const tabs = ['all', 'worry', 'praise'];
+            tabs.forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (t === filter) {
+                    el.className = 'flex-1 py-3 px-3 rounded-xl text-sm sm:text-base font-bold transition bg-[#FF7E5F] text-white shadow-xs cursor-pointer';
+                } else {
+                    el.className = 'flex-1 py-3 px-3 rounded-xl text-sm sm:text-base font-bold transition text-[#6B5A4E] hover:bg-orange-50 cursor-pointer';
+                }
+            });
+            renderLetters();
+        }
+
+        // HTML 이스케이프 처리 (XSS 방지)
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, match => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[match]));
+        }
+
+        // 편지 카드 목록 렌더링
+        function renderLetters() {
+            const listEl = document.getElementById('letterList');
+
+            // 카운트 업데이트
+            const worryCount = letters.filter(l => l.type === 'worry').length;
+            const praiseCount = letters.filter(l => l.type === 'praise').length;
+            document.getElementById('count-all').textContent = letters.length;
+            document.getElementById('count-worry').textContent = worryCount;
+            document.getElementById('count-praise').textContent = praiseCount;
+
+            const filtered = currentFilter === 'all'
+                ? letters
+                : letters.filter(l => l.type === currentFilter);
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 text-center border border-orange-200">
+                        <p class="text-3xl mb-2">📭</p>
+                        <p class="font-bold text-gray-700">아직 도착한 편지가 없어요.</p>
+                        <p class="text-xs text-gray-500 mt-1">첫 번째 따뜻한 편지의 주인공이 되어보세요!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(item => {
+                const isWorry = item.type === 'worry';
+                const badgeClass = isWorry
+                    ? 'bg-orange-100 text-[#C2410C]'
+                    : 'bg-amber-100 text-[#B45309]';
+                const borderAccent = isWorry ? 'border-orange-200' : 'border-amber-200';
+
+                const repliesHTML = item.replies.map(r => `
+                    <div class="bg-[#FFF8EE] rounded-2xl p-3.5 border border-orange-100 text-sm sm:text-base">
+                        <div class="flex items-center gap-1.5 font-bold text-[#C2410C] mb-1">
+                            <span>💌</span>
+                            <span>${escapeHTML(r.nickname)}</span>
+                        </div>
+                        <p class="text-[#3E3229] leading-relaxed">${escapeHTML(r.text)}</p>
+                    </div>
+                `).join('');
+
+                return `
+                    <article class="bg-white rounded-3xl p-5 border ${borderAccent} shadow-xs hover:shadow-md transition animate-mail-drop">
+                        <!-- 카드 상단 태그 및 닉네임 -->
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold ${badgeClass}">
+                                    ${isWorry ? '📮 고민 상담' : '🌟 칭찬 우체통'}
+                                </span>
+                                <span class="text-xs sm:text-sm font-bold text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
+                                    ${escapeHTML(item.category)}
+                                </span>
+                            </div>
+                            <span class="text-xs sm:text-sm text-gray-400 shrink-0">${escapeHTML(item.createdAt)}</span>
+                        </div>
+
+                        <!-- 편지 본문 -->
+                        <p class="font-hand text-lg sm:text-xl text-[#2D241E] leading-relaxed whitespace-pre-line mb-3">
+                            ${escapeHTML(item.content)}
+                        </p>
+
+                        <div class="text-sm font-bold text-[#8C7A6B] mb-3">
+                            From. ${escapeHTML(item.nickname)}
+                        </div>
+
+                        <!-- 공감 스티커 & 답장 토글 버튼 -->
+                        <div class="flex items-center justify-between pt-3 border-t border-orange-100 gap-2">
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="addReaction(${item.id}, 'hearts')"
+                                    class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-600 font-bold text-sm sm:text-base flex items-center gap-1.5 transition cursor-pointer">
+                                    <span>❤️ 위로해요</span>
+                                    <span>${item.hearts}</span>
+                                </button>
+                                <button type="button" onclick="addReaction(${item.id}, 'stars')"
+                                    class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-700 font-bold text-sm sm:text-base flex items-center gap-1.5 transition cursor-pointer">
+                                    <span>⭐ 최고예요</span>
+                                    <span>${item.stars}</span>
+                                </button>
+                            </div>
+
+                            <button type="button" onclick="toggleReplyForm(${item.id})"
+                                class="px-3.5 py-2 rounded-xl bg-orange-100 hover:bg-orange-200 text-[#C2410C] font-bold text-sm sm:text-base transition cursor-pointer">
+                                💬 답장 (${item.replies.length})
+                            </button>
+                        </div>
+
+                        <!-- 답장 목록 및 입력창 -->
+                        <div class="mt-3 space-y-2">
+                            ${repliesHTML}
+                            <div id="reply-box-${item.id}" class="hidden pt-2">
+                                <div class="flex gap-2">
+                                    <input type="text" id="reply-input-${item.id}" maxlength="150"
+                                        class="flex-1 px-3.5 py-2.5 rounded-xl border border-orange-200 bg-orange-50/40 text-sm sm:text-base focus:outline-none focus:border-[#FF7E5F]"
+                                        placeholder="따뜻한 위로와 응원의 한마디를 남겨주세요...">
+                                    <button type="button" onclick="submitReply(${item.id})"
+                                        class="px-4 py-2.5 rounded-xl bg-[#FF7E5F] hover:bg-[#F26A4B] text-white font-bold text-sm sm:text-base shrink-0 cursor-pointer">
+                                        전송
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // 공감 스티커(하트/별) 클릭 처리
+        function addReaction(id, type) {
+            const target = letters.find(l => l.id === id);
+            if (!target) return;
+            target[type] += 1;
+            increaseHeartTemp(0.2);
+            renderLetters();
+            showToast(type === 'hearts' ? '❤️' : '⭐', '따뜻한 공감 스티커를 보냈어요! (+0.2℃)');
+        }
+
+        // 답장 입력창 열기/닫기
+        function toggleReplyForm(id) {
+            const box = document.getElementById(`reply-box-${id}`);
+            if (!box) return;
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                const input = document.getElementById(`reply-input-${id}`);
+                if (input) input.focus();
+            }
+        }
+
+        // 위로/칭찬 답장 등록
+        function submitReply(id) {
+            const input = document.getElementById(`reply-input-${id}`);
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+
+            const warning = containsInappropriateContent(text);
+            if (warning) {
+                showToast('⚠️', warning);
+                return;
+            }
+
+            const target = letters.find(l => l.id === id);
+            if (!target) return;
+
+            const place = BUSAN_PLACES[Math.floor(Math.random() * BUSAN_PLACES.length)];
+            target.replies.push({
+                nickname: `${place} 우체부`,
+                text: text
+            });
+
+            increaseHeartTemp(0.5);
+            renderLetters();
+            showToast('💌', '따뜻한 답장이 배달되었어요! 마음 온도 +0.5℃');
+        }
+
+        // 커스텀 토스트 메시지 표시
+        let toastTimer = null;
+        function showToast(icon, message) {
+            const toastBox = document.getElementById('toastBox');
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastMsg').textContent = message;
+
+            toastBox.classList.remove('hidden');
+            toastBox.classList.add('flex');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastBox.classList.add('hidden');
+                toastBox.classList.remove('flex');
+            }, 2600);
+        }
+
+        // 페이지 로드 시 실행
+        window.onload = function () {
+            initApp();
+        };
+    </script>
+</body>
+</html>
